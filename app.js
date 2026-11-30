@@ -65,6 +65,18 @@ app.get('/', async (req, res, next) => {
   }
 });
 
+
+app.get('/update_row', async (req, res, next) => {
+
+    var id = req.query.updaterecord;
+    const aRow = await dbOperations.getItemById(id);
+
+    console.log(aRow.itemID, aRow.item_name, aRow.item_count);
+
+    res.render('update', {id: aRow.itemID, itemName: aRow.item_name, itemCount: aRow.item_count});
+
+});
+
 // Route to create a grocery list item
 app.post('/create_item', async (req, res, next) => {
   try {
@@ -101,6 +113,21 @@ app.post('/delete_item', async (req, res, next) => {
 // TODO (Lab 3 - Step 4): add your update route(s) here.
 
 /* ---------------------- Error handling ---------------------- */
+  app.post('/update_item', async (req, res, next) => {
+    try {
+      // 1. Read and validate the values from req.body (see validateItem and parseId in app.js)
+       const itemID = parseId(req.body.updaterecord);   
+       const { errors, item } = validateItem(req.body);
+      // 2. await dbOperations.updateItem(...)
+       await dbOperations.updateItem(itemID, item.item_name, item.item_count);
+      // 3. res.redirect('/')   <- Post/Redirect/Get: refreshing the page won't resubmit the form
+      res.redirect('/');
+    } catch (err) {
+      next(err); // passes the error to the error-handling middleware
+    }
+  })
+
+
 
 // 404 - no route matched
 app.use((req, res) => {

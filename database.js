@@ -69,6 +69,7 @@ const get = (sql, params = []) =>
 const getAllItems = () =>
   all('SELECT itemID, item_name, item_count FROM grocery_item ORDER BY itemID');
 
+
 // Get a single grocery list item by its ID (useful for an "edit" page)
 const getItemById = (itemID) =>
   get('SELECT itemID, item_name, item_count FROM grocery_item WHERE itemID = ?', [itemID]);
@@ -83,9 +84,12 @@ const deleteItem = (itemID) =>
 
 // TODO (Lab 3 - Step 3): add an `updateItem(itemID, item_name, item_count)`
 // function here and add it to module.exports below.
+// Update a grocery list item
+const updateItem = (itemID, item_name, item_count) =>
+  run('UPDATE grocery_item SET item_name = ?, item_count = ? WHERE itemID = ?', [item_name, item_count, itemID]);
 
 // Close the connection cleanly when the server shuts down.
 const close = () =>
   new Promise((resolve, reject) => db.close((err) => (err ? reject(err) : resolve())));
 
-module.exports = { getAllItems, getItemById, createItem, deleteItem, close };
+module.exports = { getAllItems, getItemById, createItem, deleteItem, updateItem, close };
